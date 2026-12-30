@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Water Taxi Kampong Ayer</title>
+    <meta name="claude:search" content="A 3D water taxi game set on Kampong Ayer and the Brunei River. The player steers a perahu, picks up passengers at jetties, delivers them for fares, and buys engines, roofs and boats. A copy of the open-source game Water Taxi by lordsayur.">
+    <meta
+      name="description"
+      content="A Kampong Ayer water taxi game: pilot a boat through Gerstner waves, pick up passengers at the Tambing and ferry them to another village."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="water-taxi" />
+    <meta property="og:title" content="water-taxi — Kampong Ayer boat taxi game" />
+    <meta
+      property="og:description"
+      content="Pilot a boat through Gerstner waves, pick up passengers at the Tambing and ferry them to another village."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="water-taxi — Kampong Ayer boat taxi game" />
+    <meta
+      name="twitter:description"
+      content="Pilot a boat through Gerstner waves, pick up passengers at the Tambing and ferry them to another village."
+    />
+    <meta name="theme-color" content="#0b1b2b" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Water Taxi" />
+    <script type="module" crossorigin src="./assets/game-iJgE2Y90.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/game-BCbGYZam.css">
+  </head>
+  <body>
+    <canvas id="app"></canvas>
+    <div id="hud">
+      <div class="hud-card">
+        <div class="hud-row"><span id="hud-score" aria-label="Money">B$0.00</span><span id="hud-gains" aria-hidden="true"></span><span id="hud-online"></span></div>
+        <div class="gauge"><span aria-hidden="true">⛽</span><i role="meter" aria-label="Fuel" aria-valuemin="0" aria-valuemax="100"><b id="fuel-bar"></b></i></div>
+        <div class="gauge" hidden><span aria-hidden="true">🛠️</span><i role="meter" aria-label="Hull" aria-valuemin="0" aria-valuemax="100"><b id="hull-bar"></b></i></div>
+      </div>
+      <div id="mode" role="group" hidden><div id="mode-head"><b id="mode-name"></b><span id="mode-note"></span></div><div id="mode-list"></div></div>
+      <div id="hud-job">
+        <div id="guide" hidden><svg id="guide-arrow" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1 20 22 12 17 4 22Z"/></svg><span id="guide-text"></span></div>
+        <div id="lens" hidden><span id="lens-face" aria-hidden="true"></span><i><b id="lens-bar"></b></i><span id="lens-note"></span></div>
+        <div id="hud-prompt"></div>
+      </div>
+    </div>
+    <div id="hud-speed"><span id="hud-speed-value">0</span> <small>km/h</small></div>
+    <div id="picker" role="group" aria-label="What you can do here" hidden>
+      <div class="picker-head"><b id="picker-title"></b><span id="picker-note"></span></div>
+      <div id="picker-list"></div>
+    </div>
+    <canvas id="minimap" width="160" height="160" title="Tap or press M for the map"></canvas>
+    <div id="toots">
+      <button id="anchor-btn" type="button" aria-label="Anchor" aria-pressed="false" title="Anchor (B)" hidden>⚓</button>
+      <button id="tune-btn" type="button" aria-label="Next tune" title="Next tune (N)" hidden>🎵</button>
+      <button id="jump-btn" type="button" aria-label="Jump" title="Jump (Space)" hidden>🤸</button>
+      <button id="fish-btn" type="button" aria-label="Fish here" title="Fish (F)">🎣</button>
+      <button id="view-btn" type="button" aria-label="First-person view" aria-pressed="false" title="First-person view (V)">👁️</button>
+      <button id="horn-btn" type="button" aria-label="Horn" title="Horn (H)">📣</button>
+    </div>
+    <div id="fishing" role="group" aria-label="Fishing" hidden>
+      <div class="fish-card"><span id="fish-text" role="status"></span><i><b id="fish-bar"></b></i></div>
+      <button id="fish-quit" type="button" aria-label="Put the rod away" title="Put the rod away (Esc)">✕</button>
+      <button id="fish-go" type="button"><span aria-hidden="true">🎣</span><b>Hold to cast</b></button>
+    </div>
+    <div id="shoot" role="group" aria-label="Taking their picture" hidden>
+      <div id="shoot-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div id="shoot-card"><span id="shoot-face" aria-hidden="true"></span><span><b id="shoot-note" role="status"></b><span id="shoot-dots"></span></span></div>
+      <button id="shoot-quit" type="button" aria-label="Put the camera away" title="Put the camera away (Esc)">✕</button>
+      <button id="shoot-go" type="button" aria-label="Take the picture" title="Take the picture (Space)">📸</button>
+    </div>
+    <div id="climb" role="group" aria-label="Climbing: move one hand or foot at a time" hidden>
+      <div id="climb-note" role="status"></div>
+      <button class="limb" type="button" aria-label="Right hand up"><span style="scale: -1 1">✋</span></button>
+      <button class="limb" type="button" aria-label="Left hand up"><span>✋</span></button>
+      <button class="limb" type="button" aria-label="Right foot up"><span>🦶</span></button>
+      <button class="limb" type="button" aria-label="Left foot up"><span style="scale: -1 1">🦶</span></button>
+      <button id="climb-down" type="button">⬇️ Slide down</button>
+    </div>
+    <button id="banner" type="button" hidden><i aria-hidden="true"></i><span><b>Water Taxi</b><span id="banner-text"></span></span></button>
+    <dialog id="pad" aria-label="Draw a logo">
+      <div class="pad-page">
+        <div class="pad-sheet"><canvas id="pad-sheet" width="1152" height="768"></canvas><span id="pad-left" role="status"></span></div>
+        <div class="pad-tools">
+          <div id="pad-inks"></div>
+          <div id="pad-nibs"></div>
+          <div class="pad-row"><button id="pad-undo" type="button">↩️ Undo</button><button id="pad-clear" type="button">🗑️ Clear</button></div>
+          <div class="pad-row"><button id="pad-cancel" type="button">Cancel</button><button id="pad-done" type="button">Done</button></div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="leave" aria-labelledby="leave-ask" aria-describedby="leave-note">
+      <p id="leave-ask">Open <b id="leave-where"></b> in a new tab?</p>
+      <p id="leave-note" hidden></p>
+      <a id="leave-go" target="_blank" rel="noopener noreferrer">Open</a>
+      <button id="leave-stay" type="button">Stay in the game</button>
+    </dialog>
+    <div id="turn" role="status" hidden>🔄 Turn your phone sideways for the best view</div>
+    <div id="crew" hidden>
+      <div id="crew-side">
+        <div id="drum-call" aria-live="off"></div>
+        <label>Together<i><b id="crew-unison"></b></i></label>
+        <label>Breath<i><b id="crew-breath"></b></i></label>
+        <div id="pace"><button id="pace-down" type="button" aria-label="Slower">−</button><span id="pace-name" aria-live="polite">Race</span><button id="pace-up" type="button" aria-label="Faster">+</button></div>
+      </div>
+      <button id="drum" type="button" aria-label="Stroke, on the beat"><i id="drum-ring"></i>🥁</button>
+    </div>
+    <div id="race-count" aria-live="assertive"></div>
+    <div id="loading" role="status">
+      <h1>Water Taxi<small>Kampong Ayer</small></h1>
+      <svg class="load-boat" viewBox="0 0 200 90" aria-hidden="true"><path d="M50 26q56-16 104 0v-6q-48-17-104 0z" fill="#e2b22c"/><path d="M62 24v24M88 21v28M114 21v26M140 24v20" stroke="#e8ecee" stroke-width="2.5"/><path d="M18 46q90 16 170-18-10 40-38 46H42Q24 66 18 46z" fill="#a8602f"/><path d="M22 56q84 14 158-14-10 28-32 32H42q-14-6-20-18z" fill="#2b3a2e"/><path d="M20 53q86 14 164-16l-2 6q-78 28-160 15z" fill="#e2b22c"/></svg>
+      <div class="load-waves" aria-hidden="true"><i></i><i></i></div>
+      <div class="load-track"><b id="load-bar"></b></div>
+      <span>Rowing out to the river…</span>
+    </div>
+    <div id="name-prompt" class="visible">
+      <div class="welcome">
+      <h1>Water Taxi<small>Be a penambang on the Brunei River</small></h1>
+      <label for="name-input">Your name</label>
+      <input id="name-input" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Captain" />
+      <button id="name-go" type="button">Set sail</button>
+      <button id="name-install" type="button">📲 Install the app first (best)</button>
+      <button id="name-restore" type="button">📥 Bring my progress over</button>
+      <details class="howto">
+        <summary>How to play</summary>
+        <ul>
+          <li><kbd>W</kbd>/<kbd>S</kbd> throttle, <kbd>A</kbd>/<kbd>D</kbd> steer (touch: two sliders). She still steers while gliding, and very slowly at a standstill. Drag to look, wheel to zoom.</li>
+          <li>Slow below 5 km/h, point the bow at a Tambing's stairs and touch them to land. Passengers for that stop get off, then you choose who to take.</li>
+          <li>Most trips cross between town (Yayasan, the Waterfront, the Tamu, the eco corridor) and the water villages.</li>
+          <li>Tourists in straw hats pay more for a tour, but it takes patience: at each 📷 sign stop and hold still until they have their pictures. Sometimes they ask you to take one of them: press 📸 when they smile 😁. Then bring them back.</li>
+          <li>🍌 marks a customer with no cash, who boards only if you take <b>berangan</b>, the cashless payment on your phone. Joining is free; 5% of each berangan fare is theirs.</li>
+          <li>Drive gently. Passengers sway with the boat and complain when it is too rough. Keep shaking them, or hit something hard, and someone is thrown in: come back slowly and close to pull them out.</li>
+          <li>Hand out life vests, or the river police will fine you. Nobody boards an open boat in the rain.</li>
+          <li>Fuel stations and two workshops are on the map. Short of money? Fuel and repairs can go on a loan, as much as you need and with no interest: your fares pay it back. A damaged boat is slow: Rescue on the phone tows it to a workshop free, and turns you upright if you capsize. Races start between the chequered flags, and Races on the phone starts one with friends. On a jet ski hit the ramps straight and land upright; in the regatta strike the drum on every beat (<kbd>Space</kbd>, pace <kbd>Q</kbd> <kbd>E</kbd>). Tap the map to set waypoints for the arrow.</li>
+          <li>Make her yours at a workshop: hulls, engines, roofs, vests, paint, stickers, lettering, neon, a big spotlight and more. Win races and finish tours for special stickers.</li>
+          <li>🛩️ The seaplane is the dearest boat there is. Tap <b>Fly</b> (<kbd>T</kbd>) and give full throttle over open water: she lifts off by herself. In the air the throttle climbs and dives; Fly again brings her down on open water. Tourists pay 3 times as much once they have flown, and take their pictures as you pass a 📷 sign. She flies only when you play alone.</li>
+          <li>🏠 on the map is your home, a house on its own small island. Stop beside the jetty to moor, step ashore and walk about. Boats you buy (<b>My boats</b> on the phone) wait there until you take them out.</li>
+          <li>🚶 At any stairs, in the villages or the city, tap <b>Step ashore</b> to go for a walk. Your boat waits; go back to the steps to get in.</li>
+          <li>🎣 or <kbd>F</kbd> fishes, from a stopped boat with no passengers or from your jetty. Drag to aim, hold the big button (or <kbd>Space</kbd>) and let go to throw. When the float goes under, press at once. Hold to reel in; lean the rod against the fish with the joystick (or <kbd>A</kbd>/<kbd>D</kbd>), and let go when the bar turns red.</li>
+          <li>Each part of the river has its own fish, junk and, now and then, something old. Sell your catch at Tamu Kianggeh, or take it home: fill the display cabinet, or put things down round the house and island. <b>Fishing</b> on the phone has your basket and the book of what you have found.</li>
+          <li>🐊 Si Buaya, the river's crocodile, lives in Paya Bakau, the mangrove swamp in the north-east, and sometimes visits an islet. With tourists aboard go to him slowly, the closer the slower, and wait when he gets uneasy: the closer the picture, the better they pay. He looks like a log until you are close. He only wants slippers and fish, but be quick if someone falls in near him: save them first and they pay extra. Do not lie still in his water for long; the horn (<kbd>H</kbd>) or a burst of throttle sends him off.</li>
+          <li>After dark, by the real clock (7 pm to 5:30 am), fewer people travel but fares are 1.8 times as much: 🌙 marks them.</li>
+          <li>On foot, the joystick walks, and runs when pushed to its edge; dragging anywhere else looks round (keys: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>Shift</kbd> runs).</li>
+          <li>🐔 Chickens run loose on your island. Creep up, or chase one until she tires, then 🤸 or <kbd>Space</kbd> jumps forward: if a hand touches her you have her. Carry her to the cage. Offline only.</li>
+          <li>🌴 Stand by a coconut palm on your island and tap <b>Climb</b>. Drag one hand or foot up at a time and let go; with two loose at once you slip. The palm sways more the higher you are. At the top, pick a coconut or sit down and enjoy the view. Offline only.</li>
+          <li>👁️ or <kbd>V</kbd> looks through your own eyes.</li>
+          <li>⚓ or <kbd>B</kbd> drops the anchor from a slow boat; throttle lifts it. <b>Settings</b> can lock the view at the helm and calm the waves. If the game stutters, set <b>Water</b> to light there.</li>
+          <li><kbd>H</kbd> or 📣 sounds the horn. With a speaker on board, <kbd>N</kbd> or 🎵 changes the tune.</li>
+          <li>Your progress is kept on this device only. <b>Install</b> on the phone shows, in pictures, how to put the game on your home screen so it is not lost. <b>Backup</b> copies your progress to carry to another phone.</li>
+          <li>Your phone (top right, or <kbd>P</kbd>) has the map (<kbd>M</kbd>), races, time and weather, and settings.</li>
+          <li>Fare: B$1 + B$0.50 per 100 m, plus a tip for a quick ride. Customers give up after a minute and a half.</li>
+          <li><i>Saya mahu pergi ke…</i> I want to go to… · <i>Terima kasih</i> thank you · <i>Berapa?</i> how much?</li>
+        </ul>
+      </details>
+      </div>
+    </div>
+    <button id="sky-btn" type="button" aria-label="Look at the show in the sky, or back" title="Look at the show, or back" hidden></button>
+    <button id="phone-btn" type="button" aria-label="Phone" title="Phone (P)">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Zm0 4v13h10V5H7Zm5 14.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/></svg>
+    </button>
+    <div id="yard-view">
+      <button id="yard-helm" type="button" aria-label="See her from the helm" aria-pressed="false">👁️</button>
+      <button id="yard-night" type="button" aria-label="See her at night" aria-pressed="false">🌙</button>
+    </div>
+    <div id="phone" role="dialog" aria-label="Phone" hidden>
+      <div class="phone-status"><span class="game-clock"></span><i class="phone-camera"></i><svg viewBox="0 0 62 14" width="62" height="14" aria-hidden="true" fill="currentColor"><path d="M0 10h3v4H0zM4.5 7h3v7h-3zM9 4h3v10H9zM13.5 1h3v13h-3z"/><path d="M29 13.5 26.2 10a4.4 4.4 0 0 1 5.6 0ZM24.7 8.2 23 6.100a9.500 9.500 0 0 1 12 0l-1.700 2.100a6.800 6.800 0 0 0-8.600 0ZM21.700 4.500 20 2.400a14.300 14.300 0 0 1 18 0l-1.700 2.100a11.600 11.600 0 0 0-14.600 0Z"/><path fill-rule="evenodd" d="M43 2h15a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H43a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 1.200a.8.8 0 0 0-.8.8v6c0 .44.36.8.8.8h15a.8.8 0 0 0 .8-.8V4a.8.8 0 0 0-.8-.8ZM43.200 4.200h11v5.600h-11ZM60.700 5.500h1v3h-1z"/></svg></div>
+      <div class="phone-bar"><button id="phone-back" type="button" aria-label="Back to the home screen">‹</button><b id="phone-title"></b><button id="phone-close" type="button" aria-label="Put the phone away">✕</button></div>
+      <div class="phone-screen">
+        <div data-page="home">
+          <div><div class="phone-time game-clock"></div><div id="phone-date"></div></div>
+          <div class="apps">
+            <button type="button" data-app="install"><i style="background: #d08a12">📲</i>Install</button>
+            <button type="button" data-app="garage"><i style="background: #2f7d6b">🛶</i>My boats</button>
+            <button type="button" data-app="catch"><i style="background: #2a6fa8">🐟</i>Fishing</button>
+            <button type="button" data-app="race"><i style="background: #e0662a">🏁</i>Races</button>
+            <button type="button" data-app="ranks"><i style="background: #8a4fb0">🏆</i>Taxis</button>
+            <button type="button" data-app="time"><i style="background: #3a5fb0">🌗</i>Time</button>
+            <button type="button" data-app="help"><i style="background: #b5862a">❔</i>Help</button>
+            <button type="button" data-app="friends"><i style="background: #1f8fa8">👥</i>Friends</button>
+            <button type="button" data-app="keep"><i style="background: #4a7a2c">💾</i>Backup</button>
+            <button type="button" data-app="rescue"><i style="background: #c8372d">🛟</i>Rescue</button>
+            <button type="button" data-app="waktu"><i style="background: #34463c">🕌</i>Waktu</button>
+            <button type="button" data-app="berangan"><i style="background: #f5c518">🍌</i>berangan</button>
+          </div>
+          <div class="apps dock">
+            <button type="button" data-app="map"><i style="background: #2f8f6b">🗺️</i>Map</button>
+            <button type="button" data-app="contacts"><i style="background: #3aa655">💬</i>Messages</button>
+            <button type="button" data-app="inbox"><i style="background: #b8433a">🔔</i>Inbox</button>
+            <button type="button" data-app="feedback"><i style="background: #24292f">🐞</i>Feedback</button>
+            <button type="button" data-app="settings"><i style="background: #66727c">⚙️</i>Settings</button>
+          </div>
+        </div>
+        <div data-page="map" hidden>
+          <canvas id="bigmap-canvas" width="760" height="760"></canvas>
+          <div class="map-side">
+            <div id="waypoint-hint" class="hint" aria-live="polite">Tap the map to set a waypoint.</div>
+            <div id="waypoint-list"></div>
+            <div class="pair">
+              <button id="map-zoom" type="button" class="ghost">🔍 Zoom in</button>
+              <button id="waypoint-clear" type="button" class="ghost" hidden>Clear all</button>
+            </div>
+            <div class="pair">
+              <button type="button" class="ghost" data-go="fuel">⛽ Fuel</button>
+              <button type="button" class="ghost" data-go="workshop">🔧 Workshop</button>
+            </div>
+            <button type="button" class="ghost" data-go="home">🏠 Go home</button>
+            <div class="hint">Yellow: your passengers' stop. Green: someone is waiting. Orange dots: other taxis.</div>
+          </div>
+        </div>
+        <div data-page="garage" hidden>
+          <div id="garage-note" class="hint" role="status"></div>
+          <button id="garage-home" type="button" class="ghost">🏠 Guide me home</button>
+          <div id="garage-list" class="goods"></div>
+        </div>
+        <div data-page="hull" hidden>
+          <canvas id="hull-view" aria-label="The boat: drag to turn her"></canvas>
+          <div class="stack">
+            <div id="hull-about"></div>
+            <div id="hull-facts"></div>
+            <div id="hull-note" class="hint" role="status"></div>
+            <button id="hull-go" type="button"></button>
+          </div>
+        </div>
+        <div data-page="catch" id="catch-page" hidden></div>
+        <div data-page="race" hidden>
+          <div id="race-note" class="hint"></div>
+          <div id="race-list"></div>
+          <button id="race-quit" type="button" class="ghost" hidden>Leave this race</button>
+        </div>
+        <div data-page="ranks" hidden>
+          <div class="hint">Fares earned since you set sail.</div>
+          <div id="rank-list"></div>
+        </div>
+        <div data-page="time" hidden>
+          <div class="phone-time game-clock"></div>
+          <div id="time-mode" class="hint"></div>
+          <input id="time-slider" type="range" min="0" max="23.75" step="0.25" aria-label="Hour of the day" />
+          <div class="pair">
+            <button type="button" class="ghost" data-hour="6.5">Dawn</button>
+            <button type="button" class="ghost" data-hour="12">Noon</button>
+            <button type="button" class="ghost" data-hour="17.6">Sunset</button>
+            <button type="button" class="ghost" data-hour="21">Night</button>
+          </div>
+          <button id="time-real" type="button">Use the real time</button>
+          <button id="time-rain" type="button" class="ghost">Rain: comes and goes</button>
+        </div>
+        <div data-page="boat" id="yard" hidden></div>
+        <div data-page="settings" hidden>
+          <label for="settings-name">Display name</label>
+          <div class="pair">
+            <input id="settings-name" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Captain" />
+            <button id="settings-save" type="button">Save</button>
+          </div>
+          <button id="settings-mute" type="button" class="ghost">Sound: on</button>
+          <button id="settings-graphics" type="button" class="ghost">Graphics: auto</button>
+          <button id="settings-maprot" type="button" class="ghost">Minimap: north up</button>
+          <button id="settings-lock" type="button" class="ghost">View at the helm: drag to turn</button>
+          <button id="settings-water" type="button" class="ghost">Water: auto</button>
+          <button id="settings-waves" type="button" class="ghost">Waves: normal</button>
+          <button id="settings-landscape" type="button" class="ghost" hidden>Turn sideways: on</button>
+          <button id="settings-online" type="button" class="ghost" hidden>Multiplayer: off</button>
+          <button id="settings-count" type="button" class="ghost" hidden>Anonymous visitor count: on</button>
+          <div class="pair">
+            <button id="settings-reset-pos" type="button" class="ghost">Reset position</button>
+            <button id="settings-reset-rot" type="button" class="ghost">Level the boat</button>
+          </div>
+          <button id="settings-update" type="button" class="ghost">🔄 Get the latest version</button>
+          <div id="settings-version" class="hint" role="status"></div>
+          <div id="settings-offline" class="hint" role="status"></div>
+        </div>
+        <div data-page="inbox" hidden>
+          <div id="inbox-list"></div>
+        </div>
+        <div data-page="contacts" hidden>
+          <button id="mama" type="button" class="ghost mail"><i>👩</i><b>mama</b><span id="mama-last">Tap to chat</span></button>
+        </div>
+        <div data-page="chat" hidden>
+          <div id="chat-log" role="log"></div>
+          <form id="chat-form">
+            <input id="chat-text" type="text" maxlength="120" autocomplete="off" placeholder="Message" aria-label="Message to mama" />
+            <button type="submit" aria-label="Send">➤</button>
+          </form>
+        </div>
+        <div data-page="notice" hidden>
+          <div id="notice-body"></div>
+          <button id="notice-go" type="button" hidden></button>
+        </div>
+        <div data-page="waktu" id="waktu" hidden></div>
+        <div data-page="berangan" id="berangan" hidden></div>
+        <div data-page="ad" hidden>
+          <div id="ad-body"></div>
+        </div>
+        <div data-page="install" hidden>
+          <div class="hint">Free, and no app store. It fills the screen, plays without internet, and your boats and money are far less likely to be cleared.</div>
+          <div class="devices" role="group" aria-label="Your device">
+            <button type="button" class="ghost" data-device="apple">iPhone, iPad</button>
+            <button type="button" class="ghost" data-device="android">Android</button>
+            <button type="button" class="ghost" data-device="desktop">Computer</button>
+          </div>
+          <button id="install-go" type="button" hidden>📲 Install now</button>
+          <div id="install-done" class="hint" role="status" hidden>✓ Installed. Close this page and play from the Water Taxi icon from now on.</div>
+          <ol id="install-steps"></ol>
+          <button type="button" class="ghost" data-to="keep">💾 Keep my progress safe</button>
+        </div>
+        <div data-page="keep" hidden>
+          <div id="keep-note" class="hint" role="status"></div>
+          <button id="keep-how" type="button" data-to="install">📲 How to install the app</button>
+          <button id="keep-copy" type="button" class="ghost">📋 Copy my progress</button>
+          <label for="keep-code">Bring progress from another phone or browser</label>
+          <div class="pair">
+            <input id="keep-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here" />
+            <button id="keep-load" type="button">Paste</button>
+          </div>
+          <div id="keep-said" class="hint" role="status"></div>
+          <div class="tips">
+            <b>Keep it safe</b>
+            <ul>
+              <li><b>Play from the Water Taxi icon</b>, always the same one. Every browser and every phone has a game of its own.</li>
+              <li><b>Not in a private or incognito window.</b> It forgets everything when you close it.</li>
+              <li><b>Copy before you clear.</b> Clearing the browser's data, or deleting the app, can delete your boats and money.</li>
+              <li><b>Copy your progress now and then</b> and send it to yourself in a message. Paste it here to get everything back, on any phone.</li>
+            </ul>
+          </div>
+        </div>
+        <div data-page="friends" hidden>
+          <div id="friends-note" class="hint" role="status"></div>
+          <div id="friends-out">
+            <button id="friends-host" type="button">🛶 Open a room</button>
+            <label for="friends-code">Or join a friend's room</label>
+            <form id="friends-join" class="pair">
+              <input id="friends-code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" />
+              <button type="submit">Join</button>
+            </form>
+          </div>
+          <div id="friends-in" hidden>
+            <output id="friends-room" aria-label="Room code"></output>
+            <button id="friends-invite" type="button">🔗 Invite with a link</button>
+            <div id="friends-race" hidden>
+              <div id="friends-who" class="hint" role="status"></div>
+              <div id="friends-pick">
+                <label for="friends-course">Race together</label>
+                <select id="friends-course"></select>
+                <button id="friends-start" type="button">🏁 Start the race</button>
+              </div>
+            </div>
+            <button id="friends-leave" type="button" class="ghost">Leave the room</button>
+          </div>
+          <div class="hint">Up to 8 boats. The room runs on the device of whoever opened it: if they leave, it closes. Friends' devices connect to each other, so they can see each other's internet address.</div>
+        </div>
+        <div data-page="rescue" hidden>
+          <div id="rescue-note" class="hint"></div>
+          <button id="rescue-right" type="button" hidden>🛟 Turn my boat upright · free</button>
+          <button id="rescue-workshop" type="button">🔧 Tow to the workshop · free</button>
+          <button id="rescue-fuel" type="button" class="ghost">⛽ Tow to fuel · free</button>
+          <div class="hint">The hull loses strength when you hit walls, stairs, boats or driftwood. Below 40% the engine slows down until you mend her at a workshop.</div>
+        </div>
+        <div data-page="feedback" hidden>
+          <div id="feedback-hint" class="hint"></div>
+          <a class="link" target="_blank" rel="noopener" href="https://github.com/lordsayur/water-taxi-sim"><b>⭐ The original game</b><span>This is a copy of Water Taxi by lordsayur</span></a>
+          <a class="link" target="_blank" rel="noopener" href="./LICENSE.txt"><b>📄 Licence</b><span>MIT, copyright (c) 2026 lordsayur</span></a>
+        </div>
+        <form data-page="report" id="report" hidden></form>
+        <div data-page="help" class="howto" hidden>
+        <p><b>Be a penambang</b> on the Brunei River.</p>
+        <ul>
+          <li><kbd>W</kbd>/<kbd>S</kbd> throttle, <kbd>A</kbd>/<kbd>D</kbd> steer (touch: two sliders). She still steers while gliding, and very slowly at a standstill. Drag to look, wheel to zoom.</li>
+          <li>Slow below 5 km/h, point the bow at a Tambing's stairs and touch them to land. Passengers for that stop get off, then you choose who to take.</li>
+          <li>Most trips cross between town (Yayasan, the Waterfront, the Tamu, the eco corridor) and the water villages.</li>
+          <li>Tourists in straw hats pay more for a tour, but it takes patience: at each 📷 sign stop and hold still until they have their pictures. Sometimes they ask you to take one of them: press 📸 when they smile 😁. Then bring them back.</li>
+          <li>🍌 marks a customer with no cash, who boards only if you take <b>berangan</b>, the cashless payment on your phone. Joining is free; 5% of each berangan fare is theirs.</li>
+          <li>Drive gently. Passengers sway with the boat and complain when it is too rough. Keep shaking them, or hit something hard, and someone is thrown in: come back slowly and close to pull them out.</li>
+          <li>Hand out life vests, or the river police will fine you. Nobody boards an open boat in the rain.</li>
+          <li>Fuel stations and two workshops are on the map. Short of money? Fuel and repairs can go on a loan, as much as you need and with no interest: your fares pay it back. A damaged boat is slow: Rescue on the phone tows it to a workshop free, and turns you upright if you capsize. Races start between the chequered flags, and Races on the phone starts one with friends. On a jet ski hit the ramps straight and land upright; in the regatta strike the drum on every beat (<kbd>Space</kbd>, pace <kbd>Q</kbd> <kbd>E</kbd>). Tap the map to set waypoints for the arrow.</li>
+          <li>Make her yours at a workshop: hulls, engines, roofs, vests, paint, stickers, lettering, neon, a big spotlight and more. Win races and finish tours for special stickers.</li>
+          <li>🛩️ The seaplane is the dearest boat there is. Tap <b>Fly</b> (<kbd>T</kbd>) and give full throttle over open water: she lifts off by herself. In the air the throttle climbs and dives; Fly again brings her down on open water. Tourists pay 3 times as much once they have flown, and take their pictures as you pass a 📷 sign. She flies only when you play alone.</li>
+          <li>🏠 on the map is your home, a house on its own small island. Stop beside the jetty to moor, step ashore and walk about. Boats you buy (<b>My boats</b> on the phone) wait there until you take them out.</li>
+          <li>🚶 At any stairs, in the villages or the city, tap <b>Step ashore</b> to go for a walk. Your boat waits; go back to the steps to get in.</li>
+          <li>🎣 or <kbd>F</kbd> fishes, from a stopped boat with no passengers or from your jetty. Drag to aim, hold the big button (or <kbd>Space</kbd>) and let go to throw. When the float goes under, press at once. Hold to reel in; lean the rod against the fish with the joystick (or <kbd>A</kbd>/<kbd>D</kbd>), and let go when the bar turns red.</li>
+          <li>Each part of the river has its own fish, junk and, now and then, something old. Sell your catch at Tamu Kianggeh, or take it home: fill the display cabinet, or put things down round the house and island. <b>Fishing</b> on the phone has your basket and the book of what you have found.</li>
+          <li>🐊 Si Buaya, the river's crocodile, lives in Paya Bakau, the mangrove swamp in the north-east, and sometimes visits an islet. With tourists aboard go to him slowly, the closer the slower, and wait when he gets uneasy: the closer the picture, the better they pay. He looks like a log until you are close. He only wants slippers and fish, but be quick if someone falls in near him: save them first and they pay extra. Do not lie still in his water for long; the horn (<kbd>H</kbd>) or a burst of throttle sends him off.</li>
+          <li>After dark, by the real clock (7 pm to 5:30 am), fewer people travel but fares are 1.8 times as much: 🌙 marks them.</li>
+          <li>On foot, the joystick walks, and runs when pushed to its edge; dragging anywhere else looks round (keys: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>Shift</kbd> runs).</li>
+          <li>🐔 Chickens run loose on your island. Creep up, or chase one until she tires, then 🤸 or <kbd>Space</kbd> jumps forward: if a hand touches her you have her. Carry her to the cage. Offline only.</li>
+          <li>🌴 Stand by a coconut palm on your island and tap <b>Climb</b>. Drag one hand or foot up at a time and let go; with two loose at once you slip. The palm sways more the higher you are. At the top, pick a coconut or sit down and enjoy the view. Offline only.</li>
+          <li>👁️ or <kbd>V</kbd> looks through your own eyes.</li>
+          <li>⚓ or <kbd>B</kbd> drops the anchor from a slow boat; throttle lifts it. <b>Settings</b> can lock the view at the helm and calm the waves. If the game stutters, set <b>Water</b> to light there.</li>
+          <li><kbd>H</kbd> or 📣 sounds the horn. With a speaker on board, <kbd>N</kbd> or 🎵 changes the tune.</li>
+          <li>The published game counts visits with Cloudflare Web Analytics: country, kind of device and loading speed, never your name or progress. <b>Settings</b> can turn it off.</li>
+          <li>Your progress is kept on this device only. <b>Install</b> on the phone shows, in pictures, how to put the game on your home screen so it is not lost. <b>Backup</b> copies your progress to carry to another phone.</li>
+          <li>Your phone (top right, or <kbd>P</kbd>) has the map (<kbd>M</kbd>), races, time and weather, and settings.</li>
+          <li>Fare: B$1 + B$0.50 per 100 m, plus a tip for a quick ride. Customers give up after a minute and a half.</li>
+          <li><i>Saya mahu pergi ke…</i> I want to go to… · <i>Terima kasih</i> thank you · <i>Berapa?</i> how much?</li>
+        </ul>
+        </div>
+      </div>
+      <div id="deal" role="status" hidden>
+        <div><b id="deal-name"></b><span id="deal-note"></span></div>
+        <button id="deal-no" type="button">No thanks</button>
+        <button id="deal-yes" type="button"></button>
+      </div>
+      <button id="phone-home" type="button" aria-label="Phone home screen"></button>
+    </div>
+    <div id="touch">
+      <div id="throttle" class="thumb" aria-label="Throttle" data-up="Go">
+        <span id="throttle-down" aria-hidden="true">Back</span>
+        <div class="knob"></div>
+      </div>
+      <div id="steer" class="thumb" aria-label="Steer">
+        <div class="knob"></div>
+      </div>
+      <div id="walk-stick" class="stick" aria-label="Walk"><i class="knob"></i><span aria-hidden="true">🚶</span></div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+WATER TAXI KAMPONG AYER - YOUR COPY
+
+Put it online with GitHub Pages:
+1. On github.com, make a new public repository, for example water-taxi.
+2. Unzip this file. Upload everything inside it (including the assets folder)
+   with "Add file > Upload files", then Commit.
+3. Open Settings > Pages. Source: Deploy from a branch. Branch: main, folder / (root). Save.
+4. After a minute or two it is at https://YOUR-USERNAME.github.io/water-taxi/
+
+Opening index.html by double-clicking will not work: it has to be on a website.
+Keep LICENSE.txt. The licence requires it.
+Based on Water Taxi by lordsayur, https://github.com/lordsayur/water-taxi-sim (MIT).
